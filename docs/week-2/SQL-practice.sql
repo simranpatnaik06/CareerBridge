@@ -1,4 +1,4 @@
-# SQL Basic Practice
+## SQL Basic Practice
 
 -- ==========================================
 -- 1. CREATE DATABASE
