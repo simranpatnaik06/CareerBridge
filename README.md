@@ -90,25 +90,64 @@ CareerBridge/
 
 ## Getting Started
 
+Follow these steps to run CareerBridge locally.
+
 ### Prerequisites
 - Node.js and npm
-- Java JDK
+- Java JDK 21
 - MySQL Server
+- Git
 
-### Run the Backend
+### 1. Clone the Repository
+
+```bash
+git clone <your-github-repository-url>
+cd CareerBridge
+```
+
+### 2. Set Up the Database
+
+Start MySQL and create the CareerBridge database:
+
+```sql
+CREATE DATABASE careerbridge;
+```
+
+Configure your MySQL connection details in the backend configuration before starting the application.
+
+### 3. Run the Backend
+
+Open a terminal:
 
 ```bash
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-### Run the Frontend
+The backend runs at:
+
+`http://localhost:8080`
+
+### 4. Run the Frontend
+
+Open a **separate terminal**:
 
 ```bash
 cd frontend
 npm install
 npm.cmd run dev
 ```
+
+The frontend runs at:
+
+`http://localhost:5173`
+
+### 5. API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check backend status |
+| GET | `/api/opportunities` | Retrieve opportunities |
 
 ### Local URLs
 
