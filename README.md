@@ -113,8 +113,17 @@ Start MySQL and create the CareerBridge database:
 CREATE DATABASE careerbridge;
 ```
 
-Configure your MySQL connection details in the backend configuration before starting the application.
+### Database Configuration
 
+The backend uses environment variables to keep database credentials secure.
+
+Before starting the backend, configure these environment variables on your system:
+
+- `DB_URL` – `jdbc:mysql://localhost:3306/careerbridge`
+- `DB_USERNAME` – `careerbridge_app`
+- `DB_PASSWORD` – Your MySQL application user's password
+
+Do not commit database passwords or other credentials to GitHub.
 ### 3. Run the Backend
 
 Open a terminal:
