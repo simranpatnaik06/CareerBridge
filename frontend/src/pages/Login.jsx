@@ -1,18 +1,40 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 export default function Login() {
   const [role, setRole] = useState("student");
   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+  const demoAccounts = {
+  student: {
+    email: "student@test.com",
+    password: "student123",
+  },
+  admin: {
+    email: "admin@test.com",
+    password: "admin123",
+  },
+};
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+ const handleLogin = (e) => {
+  e.preventDefault();
 
-    // Authentication will be connected to the backend later.
-    alert(`${role === "student" ? "Student" : "Admin"} login form submitted!`);
-  };
+  const email = e.currentTarget.email.value.trim();
+  const password = e.currentTarget.password.value;
+
+  const account = demoAccounts[role];
+
+  if (
+    email === account.email &&
+    password === account.password
+  ) {
+    navigate(role === "student" ? "/dashboard" : "/admin");
+  } else {
+    alert("Invalid email or password!");
+  }
+};
 
   return (
     <main className="login-page">
@@ -106,6 +128,7 @@ export default function Login() {
             <label htmlFor="email">Email address</label>
             <input
               id="email"
+              name="email"
               type="email"
               placeholder="you@example.com"
               required
@@ -119,6 +142,7 @@ export default function Login() {
             <div className="password-input">
               <input
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 required
