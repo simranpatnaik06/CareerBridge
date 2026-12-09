@@ -3,11 +3,10 @@ import { useEffect, useState } from "react";
 import "./Landing.css";
 
 import heroGirl from "../assets/illustrations/hero-girl.png";
-import paintingGirl from "../assets/illustrations/painting-girl.png";
-import marketingGirl from "../assets/illustrations/marketing-girl.png";
-import corporateGuy from "../assets/illustrations/corporate-guy.png";
-import vibeCodeGuy from "../assets/illustrations/vibe-code-guy.png";
-
+import paintingGirl from "../assets/illustrations/Painting-girl.png";
+import marketingGirl from "../assets/illustrations/Marketing-girl.png";
+import corporateGuy from "../assets/illustrations/Corporate-guy.png";
+import vibeCodeGuy from "../assets/illustrations/Vibe-code-guy.png";
 function Landing() {
 
   const [scrollY, setScrollY] = useState(0);
