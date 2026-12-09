@@ -1,1 +1,4 @@
+CareerBridge – Live Deployment URL
 
+Frontend (Render):
+https://careerbridge-h4j2.onrender.com
