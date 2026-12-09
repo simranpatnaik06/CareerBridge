@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Signup.css";
 
 function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -28,8 +29,7 @@ function Signup() {
       return;
     }
 
-    alert("Registration form submitted successfully!");
-  };
+navigate("/dashboard");  };
 
   return (
     <div className="signup-page">
