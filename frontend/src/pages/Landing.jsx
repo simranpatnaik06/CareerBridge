@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import "./Landing.css";
 
+import landingVideo from "../assets/illustrations/landing.webm";
 import heroGirl from "../assets/illustrations/hero-girl.png";
 import paintingGirl from "../assets/illustrations/Painting-girl.png";
 import marketingGirl from "../assets/illustrations/Marketing-girl.png";
@@ -112,8 +113,8 @@ function Landing() {
 
           <div className="hero-circle"></div>
 
-          <video
-  src="/src/assets/illustrations/landing.webm"
+   <video
+  src={landingVideo}
   autoPlay
   muted
   loop
