@@ -124,6 +124,7 @@ Before starting the backend, configure these environment variables on your syste
 - `DB_PASSWORD` – Your MySQL application user's password
 
 Do not commit database passwords or other credentials to GitHub.
+
 ### 3. Run the Backend
 
 Open a terminal:
@@ -166,6 +167,17 @@ The frontend runs at:
 | Backend | http://localhost:8080 |
 | Health API | http://localhost:8080/api/health |
 | Opportunities API | http://localhost:8080/api/opportunities |
+
+## Demo Login Credentials
+
+The following temporary credentials are available for demonstrating the Student and Admin dashboards.
+
+| Role | Email | Password |
+|---|---|---|
+| Student | `student@test.com` | `student123` |
+| Admin | `admin@test.com` | `admin123` |
+
+**Note:** These are temporary frontend-only demo credentials. They are hardcoded for demonstration purposes and are not connected to backend authentication or MySQL. They should not be used for real accounts or secure access.
 
 ## Upcoming Development
 
