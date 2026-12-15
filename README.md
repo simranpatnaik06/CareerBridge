@@ -15,13 +15,14 @@ CareerBridge aims to simplify the process of finding and managing internship opp
 **Student features**
 - Browse internship and training opportunities.
 - Search and filter opportunities by domain, type, location, and skills.
-- Explore relevant opportunities.
-- Manage profiles and track applications.
+- View opportunity details.
+- Register and log in securely.
+- View and update personal profiles.
+- Manage profile information, education, skills, and projects.
 
 **Admin features**
-- Manage opportunity listings.
-- Organize internship and training information.
-- Access administrative dashboard features.
+- Access the administrative dashboard.
+- Access role-protected administrative pages.
 
 *Features are being implemented in phases.*
 
@@ -30,9 +31,10 @@ CareerBridge aims to simplify the process of finding and managing internship opp
 | Area | Technologies |
 |---|---|
 | Frontend | React, Vite, HTML, CSS, JavaScript |
-| Backend | Java, Spring Boot |
+| Backend | Java 21, Spring Boot |
 | Data Access | Spring Data JPA |
 | Database | MySQL |
+| Authentication | JWT, BCrypt |
 | API Testing | Postman |
 | Tools | VS Code, Git, GitHub |
 
@@ -52,20 +54,57 @@ CareerBridge aims to simplify the process of finding and managing internship opp
 - Documented application statuses.
 - Created UI wireframes and user flows.
 
-### Week 3 — Initial Development
-- Developed the React frontend screens.
-- Set up the Java Spring Boot backend.
-- Connected the backend to MySQL.
-- Created four database tables and corresponding Java entities.
-- Implemented the Opportunity Repository.
-- Developed and tested the initial REST APIs.
+### Week 3 — Authentication & Student Profile
 
-**Implemented API endpoints**
+**Database**
+- Created and configured the `careerbridge` MySQL database.
+- Implemented four database tables: `users`, `student_profiles`, `opportunities`, and `applications`.
+- Created corresponding Java entities and repositories.
+
+**Authentication**
+- Implemented Student registration through `POST /api/auth/register`.
+- Added duplicate email validation.
+- Implemented BCrypt password hashing.
+- Implemented login through `POST /api/auth/login`.
+- Added JWT-based authentication with token expiry.
+- Implemented `GET /api/auth/me` to retrieve safe authenticated-user details.
+- Added logout functionality on the frontend.
+- Public registration automatically assigns the Student role.
+
+**Student Profile**
+- Implemented protected profile retrieval and updating.
+- Connected the React profile page to the backend.
+- Added profile persistence using MySQL.
+- Ensured students can access and update only their own profiles.
+
+**Role Protection**
+- Implemented backend role-based access checks.
+- Protected Student and Admin API routes.
+- Added frontend route protection for Student and Admin pages.
+- Created an initial Admin account through controlled database setup.
+
+**Testing**
+- Tested registration and login.
+- Verified duplicate registration and incorrect password rejection.
+- Tested profile persistence after refresh.
+- Verified student data isolation.
+- Tested invalid JWT handling.
+- Tested Student/Admin role restrictions.
+- Configured and tested frontend-backend CORS communication.
+
+## Implemented API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/health` | Backend health check |
 | GET | `/api/opportunities` | Retrieve opportunities |
+| POST | `/api/auth/register` | Register a Student |
+| POST | `/api/auth/login` | Authenticate a user |
+| GET | `/api/auth/me` | Retrieve authenticated-user details |
+| GET | `/api/student/profile` | Retrieve the logged-in Student's profile |
+| PUT | `/api/student/profile` | Update the logged-in Student's profile |
+
+**Authentication:** Protected endpoints require a valid JWT Bearer token.
 
 ## Project Structure
 
@@ -80,6 +119,7 @@ CareerBridge/
 ├── backend/
 │   └── src/main/java/
 │       └── com/careerbridge/backend/
+│           ├── config/
 │           ├── controller/
 │           ├── dto/
 │           ├── entity/
@@ -89,8 +129,6 @@ CareerBridge/
 ```
 
 ## Getting Started
-
-Follow these steps to run CareerBridge locally.
 
 ### Prerequisites
 - Node.js and npm
@@ -107,29 +145,33 @@ cd CareerBridge
 
 ### 2. Set Up the Database
 
-Start MySQL and create the CareerBridge database:
+Start MySQL and create the database:
 
 ```sql
 CREATE DATABASE careerbridge;
 ```
 
-### Database Configuration
-
-The backend uses environment variables to keep database credentials secure.
-
-Before starting the backend, configure these environment variables on your system:
-
-- `DB_URL` – `jdbc:mysql://localhost:3306/careerbridge`
-- `DB_USERNAME` – `careerbridge_app`
-- `DB_PASSWORD` – Your MySQL application user's password
+Configure your MySQL connection in the backend's `application.properties` file using your local database credentials.
 
 Do not commit database passwords or other credentials to GitHub.
 
-### 3. Run the Backend
+### 3. Configure JWT Secret
+
+Set the `JWT_SECRET` environment variable before starting the backend.
+
+Example for PowerShell:
+
+```powershell
+$env:JWT_SECRET="your-own-secure-secret-of-at-least-32-characters"
+```
+
+Use a private secret for your own environment. Never publish it in the repository.
+
+### 4. Run the Backend
 
 Open a terminal:
 
-```bash
+```powershell
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
@@ -138,9 +180,9 @@ The backend runs at:
 
 `http://localhost:8080`
 
-### 4. Run the Frontend
+### 5. Run the Frontend
 
-Open a **separate terminal**:
+Open a separate terminal:
 
 ```bash
 cd frontend
@@ -152,14 +194,7 @@ The frontend runs at:
 
 `http://localhost:5173`
 
-### 5. API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check backend status |
-| GET | `/api/opportunities` | Retrieve opportunities |
-
-### Local URLs
+## Local URLs
 
 | Service | URL |
 |---|---|
@@ -168,27 +203,27 @@ The frontend runs at:
 | Health API | http://localhost:8080/api/health |
 | Opportunities API | http://localhost:8080/api/opportunities |
 
-## Demo Login Credentials
+## Security Notes
 
-The following temporary credentials are available for demonstrating the Student and Admin dashboards.
-
-| Role | Email | Password |
-|---|---|---|
-| Student | `student@test.com` | `student123` |
-| Admin | `admin@test.com` | `admin123` |
-
-**Note:** These are temporary frontend-only demo credentials. They are hardcoded for demonstration purposes and are not connected to backend authentication or MySQL. They should not be used for real accounts or secure access.
+- Passwords are stored as BCrypt hashes, not plain text.
+- JWT tokens have an expiry time.
+- Public registration creates Student accounts only.
+- Admin access is provisioned through a controlled setup process.
+- Protected backend endpoints validate authentication and role permissions.
+- API responses do not expose password hashes or secret values.
+- Environment files and secrets must not be committed to GitHub.
 
 ## Upcoming Development
 
-- Student authentication and profile management
-- Opportunity application submission
-- Application status tracking
-- Admin opportunity management
-- Resume upload and recommendations
-- Deployment and final testing
+Future development phases may include:
+- Opportunity application submission.
+- Application status tracking.
+- Extended Admin opportunity management.
+- Additional deployment and integration improvements.
 
 ---
 
 **CareerBridge**  
 *Connecting students with opportunities.*
+
+**ImpactX Global · Aether Cohort 03**
