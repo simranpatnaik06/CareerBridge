@@ -61,6 +61,47 @@ CareerBridge aims to simplify the process of finding and managing internship opp
 - Implemented four database tables: `users`, `student_profiles`, `opportunities`, and `applications`.
 - Created corresponding Java entities and repositories.
 
+---
+
+## Week 4 – Authentication and Student Profile
+
+### Implemented Features
+- Student registration and login.
+- Password hashing using Spring Security PasswordEncoder.
+- JWT-based authentication.
+- Student profile viewing and editing.
+- Student profile API integration.
+- Protected Student and Admin routes.
+
+### Authentication API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+| GET | `/api/auth/me` | Retrieve authenticated user details |
+
+### Student Profile API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/student/profile` | Retrieve student profile |
+| PUT | `/api/student/profile` | Update student profile |
+
+### Evidence
+
+Week 4 screenshots and supporting documentation are available in:
+
+`docs/week-4/`
+
+### Technology Stack
+- React
+- Spring Boot
+- Java
+- MySQL
+- Spring Security
+- JWT
+
 **Authentication**
 - Implemented Student registration through `POST /api/auth/register`.
 - Added duplicate email validation.
