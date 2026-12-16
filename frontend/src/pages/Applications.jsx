@@ -4,47 +4,18 @@ import Sidebar from "../components/dashboard/Sidebar";
 import "./Applications.css";
 import StudentHeader from "../components/dashboard/StudentHeader";
 import Footer from "../components/Footer";
-const initialApplications = [
-  {
-    id: 1,
-    role: "Frontend Developer Intern",
-    company: "PixelCraft Studio",
-    type: "Internship",
-    appliedOn: "06 Dec 2026",
-    deadline: "18 Dec 2026",
-    status: "Under Review",
-    accent: "lavender",
-    symbol: "✳",
-  },
-  {
-    id: 2,
-    role: "Java Developer Intern",
-    company: "CodeNest Technologies",
-    type: "Internship",
-    appliedOn: "04 Dec 2026",
-    deadline: "22 Dec 2026",
-    status: "Shortlisted",
-    accent: "peach",
-    symbol: "</>",
-  },
-  {
-    id: 3,
-    role: "Web Development Trainee",
-    company: "BrightLabs",
-    type: "Training",
-    appliedOn: "02 Dec 2026",
-    deadline: "26 Dec 2026",
-    status: "Submitted",
-    accent: "blue",
-    symbol: "✧",
-  },
-];
 
 function Applications() {
-  const [applications] = useState(initialApplications);
+  const [applications] = useState([]);
   const [activeFilter, setActiveFilter] = useState("All");
 
-  const filters = ["All", "Submitted", "Under Review", "Shortlisted", "Rejected"];
+  const filters = [
+    "All",
+    "Submitted",
+    "Under Review",
+    "Shortlisted",
+    "Rejected",
+  ];
 
   const filteredApplications =
     activeFilter === "All"
@@ -65,6 +36,7 @@ function Applications() {
 
       <main className="applications-main">
         <StudentHeader breadcrumb="Workspace / Applications" />
+
         <div className="applications-content">
           <section className="applications-welcome">
             <div>
@@ -74,7 +46,6 @@ function Applications() {
                 Keep track of where you've applied and what's happening next.
               </p>
             </div>
-
           </section>
 
           <section className="application-stats">
@@ -110,6 +81,7 @@ function Applications() {
                 <h2>Application activity</h2>
                 <p>All your applications, together in one place.</p>
               </div>
+
               <span className="application-total">
                 {filteredApplications.length} shown
               </span>
@@ -162,8 +134,16 @@ function Applications() {
               ) : (
                 <div className="applications-empty">
                   <span>✧</span>
-                  <h3>No applications in this category</h3>
-                  <p>Try another filter to see your applications.</p>
+                  <h3>
+                    {activeFilter === "All"
+                      ? "Your journey starts here!"
+                      : `No ${activeFilter.toLowerCase()} applications yet`}
+                  </h3>
+                  <p>
+                    {activeFilter === "All"
+                      ? "You haven't submitted any applications yet. Explore opportunities and find your next step!"
+                      : "Your applications will appear here when they reach this stage."}
+                  </p>
                   <button onClick={() => setActiveFilter("All")}>
                     View all applications
                   </button>
@@ -172,7 +152,7 @@ function Applications() {
             </div>
           </section>
 
-         <Footer />
+          <Footer />
         </div>
       </main>
     </div>

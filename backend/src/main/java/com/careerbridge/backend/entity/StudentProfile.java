@@ -18,11 +18,17 @@ public class StudentProfile {
 
     private String course;
 
-    @Column(name = "graduation_year")
-    private Integer graduationYear;
+@Column(name = "graduation_year")
+private Integer graduationYear;
+
+
+@Column(columnDefinition = "TEXT")
+private String skills;
 
     @Column(name = "resume_link")
     private String resumeLink;
+     @Column(name = "profile_data", columnDefinition = "LONGTEXT")
+private String profileData;
 
     public StudentProfile() {
     }
@@ -59,6 +65,13 @@ public class StudentProfile {
         this.graduationYear = graduationYear;
     }
 
+    public String getSkills() {
+    return skills;
+}
+
+public void setSkills(String skills) {
+    this.skills = skills;
+}
     public String getResumeLink() {
         return resumeLink;
     }
@@ -66,4 +79,11 @@ public class StudentProfile {
     public void setResumeLink(String resumeLink) {
         this.resumeLink = resumeLink;
     }
+    public String getProfileData() {
+    return profileData;
+}
+
+public void setProfileData(String profileData) {
+    this.profileData = profileData;
+}
 }

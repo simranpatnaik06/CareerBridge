@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Signup.css";
@@ -5,7 +6,10 @@ import "./Signup.css";
 function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -21,15 +25,53 @@ const navigate = useNavigate();
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match!");
       return;
     }
 
-navigate("/dashboard");  };
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            password: formData.password,
+          }),
+        }
+      );
+
+      const message = await response.text();
+
+      if (!response.ok) {
+        throw new Error(message || "Registration failed.");
+      }
+
+      alert("Account created successfully! Please log in.");
+
+      navigate("/login");
+
+    } catch (err) {
+      setError(
+        err.message === "Failed to fetch"
+          ? "Unable to connect to the server. Please try again."
+          : err.message
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="signup-page">
@@ -163,8 +205,19 @@ navigate("/dashboard");  };
               </button>
             </div>
 
-            <button type="submit" className="signup-submit">
-              Create Account <span>→</span>
+            {error && (
+              <p style={{ color: "#d9534f", fontSize: "13px" }}>
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="signup-submit"
+              disabled={loading}
+            >
+              {loading ? "Creating Account..." : "Create Account"}
+              {!loading && <span>→</span>}
             </button>
 
           </form>

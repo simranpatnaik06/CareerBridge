@@ -5,8 +5,15 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "users")
-public class User {
+@Table(
+    name = "users",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_users_email",
+            columnNames = "email"
+        )
+    }
+)public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -1,3 +1,4 @@
+
 import StudentHeader from "../components/dashboard/StudentHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import girlImage from "../assets/dashboard/image1.png";
@@ -9,48 +10,6 @@ import discoverImage from "../assets/illustrations/discover.png.jpeg";
 import exploreImage from "../assets/illustrations/explore.png.jpeg";
 import connectImage from "../assets/illustrations/connect.png.jpeg";
 import Footer from "../components/Footer";
-
-const opportunities = [
-  {
-    id: 1,
-    role: "Frontend Developer Intern",
-    company: "PixelCraft Studio",
-    type: "Internship",
-    domain: "Web Development",
-    location: "Remote",
-    duration: "3 months",
-    skills: ["HTML", "CSS", "JavaScript"],
-    match: 92,
-    deadline: "18 Dec 2026",
-    theme: "lavender",
-  },
-  {
-    id: 2,
-    role: "Java Developer Intern",
-    company: "CodeNest Technologies",
-    type: "Internship",
-    domain: "Software Development",
-    location: "Hybrid",
-    duration: "6 months",
-    skills: ["Java", "SQL", "OOP"],
-    match: 86,
-    deadline: "22 Dec 2026",
-    theme: "peach",
-  },
-  {
-    id: 3,
-    role: "Web Development Trainee",
-    company: "BrightLabs",
-    type: "Training",
-    domain: "Web Development",
-    location: "Remote",
-    duration: "2 months",
-    skills: ["HTML", "CSS", "React"],
-    match: 81,
-    deadline: "26 Dec 2026",
-    theme: "blue",
-  },
-];
 
 const domains = [
   "All opportunities",
@@ -65,12 +24,135 @@ function Dashboard() {
   const [activeDomain, setActiveDomain] = useState("All opportunities");
   const [activeFilter, setActiveFilter] = useState("All");
   const [saved, setSaved] = useState([]);
-  const [applied, setApplied] = useState([]);
+  const [opportunities, setOpportunities] = useState([]);
+  const [studentName, setStudentName] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [planeProgress, setPlaneProgress] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [studentSkills, setStudentSkills] = useState([]);
 
   const storyRef = useRef(null);
 
+  // Load actual opportunities and the logged-in student's profile
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadDashboard = async () => {
+      try {
+        const token =
+          localStorage.getItem("careerbridgeToken") ||
+          sessionStorage.getItem("careerbridgeToken");
+
+        // Load shared opportunities from the backend
+        const opportunityResponse = await fetch(
+          "http://localhost:8080/api/opportunities",
+          { signal: controller.signal }
+        );
+
+        if (!opportunityResponse.ok) {
+          throw new Error("Could not load opportunities.");
+        }
+
+        const opportunityData = await opportunityResponse.json();
+
+        const actualOpportunities = opportunityData.map((item, index) => ({
+          id: item.id,
+          role: item.title,
+          company: item.company,
+          type: item.type,
+          domain: item.domain,
+          location: item.location,
+          duration: item.duration,
+          skills: Array.isArray(item.skills)
+            ? item.skills
+            : item.skills
+              ? item.skills.split(",").map((skill) => skill.trim())
+              : [],
+          deadline: item.deadline,
+          theme: ["lavender", "peach", "blue"][index % 3],
+        }));
+
+        setOpportunities(actualOpportunities);
+
+        // Load personal information only for an authenticated student
+        if (token) {
+          const profileResponse = await fetch(
+            "http://localhost:8080/api/student/profile",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              signal: controller.signal,
+            }
+          );
+if (profileResponse.ok) {
+  const profileData = await profileResponse.json();
+
+  setStudentName(profileData.name || "");
+
+  localStorage.setItem(
+    "careerbridgeStudentName",
+    profileData.name || ""
+  );
+
+  // Read the student's saved skills
+  let savedSkills = [];
+
+  if (Array.isArray(profileData.skills)) {
+    savedSkills = profileData.skills;
+  } else if (typeof profileData.skills === "string") {
+    savedSkills = profileData.skills
+      .split(",")
+      .map((skill) => skill.trim())
+      .filter(Boolean);
+  }
+
+  // Also check the extended profile information
+  let extraProfile = {};
+
+  try {
+    extraProfile =
+      typeof profileData.profileData === "string"
+        ? JSON.parse(profileData.profileData || "{}")
+        : profileData.profileData || {};
+  } catch {
+    extraProfile = {};
+  }
+
+  if (Array.isArray(extraProfile.skills)) {
+    savedSkills = [...savedSkills, ...extraProfile.skills];
+  }
+
+  const uniqueSkills = [
+    ...new Set(
+      savedSkills
+        .map((skill) => String(skill).trim())
+        .filter(Boolean)
+    ),
+  ];
+
+  setStudentSkills(uniqueSkills);
+
+  window.dispatchEvent(new Event("careerbridgeNameChanged"));
+}
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Dashboard loading error:", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDashboard();
+
+    return () => controller.abort();
+  }, []);
+
+  // Paper airplane animation
   useEffect(() => {
     const updatePlane = () => {
       if (!storyRef.current) return;
@@ -96,7 +178,7 @@ function Dashboard() {
   const filteredOpportunities = useMemo(() => {
     return opportunities.filter((item) => {
       const matchesSearch =
-        `${item.role} ${item.company} ${item.skills.join(" ")}`
+        `${item.role || ""} ${item.company || ""} ${(item.skills || []).join(" ")}`
           .toLowerCase()
           .includes(search.toLowerCase());
 
@@ -109,7 +191,25 @@ function Dashboard() {
 
       return matchesSearch && matchesDomain && matchesType;
     });
-  }, [search, activeDomain, activeFilter]);
+  }, [opportunities, search, activeDomain, activeFilter]);
+  const recommendedOpportunities = useMemo(() => {
+  if (studentSkills.length === 0) {
+    return [];
+  }
+
+  const normalize = (value) =>
+    String(value).trim().toLowerCase();
+
+  const studentSkillSet = new Set(
+    studentSkills.map(normalize)
+  );
+
+  return filteredOpportunities.filter((item) =>
+    item.skills.some((skill) =>
+      studentSkillSet.has(normalize(skill))
+    )
+  );
+}, [filteredOpportunities, studentSkills]);
 
   const toggleSaved = (id) => {
     setSaved((previous) =>
@@ -119,83 +219,84 @@ function Dashboard() {
     );
   };
 
-  const applyOpportunity = (id) => {
-    setApplied((previous) =>
-      previous.includes(id) ? previous : [...previous, id]
+  const applyOpportunity = () => {
+    alert(
+      "Application submission is not available yet. Your application will appear here once the application feature is connected."
     );
   };
 
-  // The plane starts near the girl's hand/elbow and travels
-  // diagonally towards the guy's thigh/table area.
-  // Paper airplane: girl's raised hand -> guy's right knee
-const planeLeft = 37 + planeProgress * 24;
-const planeTop = 19 + planeProgress * 53;  
-const planeRotation = -8 + planeProgress * 20;
+  const planeLeft = 37 + planeProgress * 24;
+  const planeTop = 19 + planeProgress * 53;
+  const planeRotation = -8 + planeProgress * 20;
+
   return (
     <div className="cb-dashboard">
-     <Sidebar
-  activePage="Dashboard"
-  applicationCount={applied.length}
-/>
+      <Sidebar
+        activePage="Dashboard"
+        applicationCount={0}
+      />
+
       <main className="cb-main" id="home">
-       <StudentHeader breadcrumb="Workspace / Dashboard" />
+        <StudentHeader breadcrumb="Workspace / Dashboard" />
 
         <div className="cb-content">
           <section className="cb-welcome">
             <div>
               <span className="cb-eyebrow">YOUR CAREER SPACE</span>
-              <h1>Hey there, <span>Student!</span> </h1>
+              <h1>
+                Hey there, <span>{studentName || "Student"}!</span>
+              </h1>
               <p>Your next opportunity might be just around the corner.</p>
             </div>
           </section>
 
-{/* NEW JOURNEY CARDS */}
-<section className="cb-journey-cards">
+          {/* JOURNEY CARDS */}
+          <section className="cb-journey-cards">
+            <article className="cb-journey-card cb-discover">
+              <img
+                src={discoverImage}
+                alt="Discover"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+              <div className="cb-journey-copy">
+                <span>01 / DISCOVER</span>
+                <h3>Discover</h3>
+                <p>Find what sparks your interest.</p>
+              </div>
+            </article>
 
-  <article className="cb-journey-card cb-discover">
-    <img
-src={discoverImage}      alt="Discover"
-      onError={(event) => {
-        event.currentTarget.style.display = "none";
-      }}
-    />
-    <div className="cb-journey-copy">
-      <span>01 / DISCOVER</span>
-      <h3>Discover</h3>
-      <p>Find what sparks your interest.</p>
-    </div>
-  </article>
+            <article className="cb-journey-card cb-explore">
+              <img
+                src={exploreImage}
+                alt="Explore"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+              <div className="cb-journey-copy">
+                <span>02 / EXPLORE</span>
+                <h3>Explore</h3>
+                <p>Turn curiosity into capability.</p>
+              </div>
+            </article>
 
-  <article className="cb-journey-card cb-explore">
-    <img
-      src={exploreImage}
-      alt="Explore"
-      onError={(event) => {
-        event.currentTarget.style.display = "none";
-      }}
-    />
-    <div className="cb-journey-copy">
-      <span>02 / EXPLORE</span>
-      <h3>Explore</h3>
-      <p>Turn curiosity into capability.</p>
-    </div>
-  </article>
-
-  <article className="cb-journey-card cb-connect">
-    <img
-src={connectImage}      alt="Connect"
-      onError={(event) => {
-        event.currentTarget.style.display = "none";
-      }}
-    />
-    <div className="cb-journey-copy">
-      <span>03 / CONNECT</span>
-      <h3>Connect</h3>
-      <p>Bring your next opportunity closer.</p>
-    </div>
-  </article>
-
-</section>
+            <article className="cb-journey-card cb-connect">
+              <img
+                src={connectImage}
+                alt="Connect"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+              <div className="cb-journey-copy">
+                <span>03 / CONNECT</span>
+                <h3>Connect</h3>
+                <p>Bring your next opportunity closer.</p>
+              </div>
+            </article>
+          </section>
 
           <section className="cb-search-panel" id="opportunities">
             <div className="cb-search-heading">
@@ -260,7 +361,6 @@ src={connectImage}      alt="Connect"
           </section>
 
           {/* CONNECTED TWO-SCENE STORY */}
-
           <section className="cb-story" ref={storyRef}>
             <div className="cb-story-heading">
               <span className="cb-eyebrow">YOUR JOURNEY STARTS HERE</span>
@@ -290,7 +390,6 @@ src={connectImage}      alt="Connect"
               </div>
             </div>
 
-            {/* One plane moves between the two illustrations */}
             <div
               className="cb-airplane"
               style={{
@@ -324,8 +423,7 @@ src={connectImage}      alt="Connect"
             </div>
           </section>
 
-          {/* RECOMMENDATIONS */}
-
+          {/* OPPORTUNITIES FROM DATABASE */}
           <section className="cb-recommendations" id="recommendations">
             <div className="cb-section-heading">
               <div>
@@ -341,7 +439,7 @@ src={connectImage}      alt="Connect"
             </div>
 
             <div className="cb-opportunity-grid">
-              {filteredOpportunities.map((item) => (
+             {recommendedOpportunities.map((item) => (
                 <article
                   className={`cb-opportunity-card ${item.theme}`}
                   key={item.id}
@@ -360,66 +458,67 @@ src={connectImage}      alt="Connect"
                   </div>
 
                   <div className="cb-company-symbol">
-                    {item.company.charAt(0)}
+                    {item.company?.charAt(0) || "•"}
                   </div>
 
                   <h3>{item.role}</h3>
                   <p className="cb-company-name">{item.company}</p>
 
                   <div className="cb-card-details">
-                    <span>⌖ {item.location}</span>
-                    <span>◷ {item.duration}</span>
+                    {item.location && <span>⌖ {item.location}</span>}
+                    {item.duration && <span>◷ {item.duration}</span>}
                   </div>
 
-                  <div className="cb-skills">
-                    {item.skills.map((skill) => (
-                      <span key={skill}>{skill}</span>
-                    ))}
-                  </div>
-
-                  <div className="cb-match-row">
-                    <span>Skill match</span>
-                    <strong>{item.match}%</strong>
-                  </div>
-
-                  <div className="cb-match-track">
-                    <span style={{ width: `${item.match}%` }} />
-                  </div>
+                  {item.skills.length > 0 && (
+                    <div className="cb-skills">
+                      {item.skills.map((skill) => (
+                        <span key={skill}>{skill}</span>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="cb-card-footer">
                     <span className="cb-deadline">
-                      Until {item.deadline}
+                      {item.deadline ? `Until ${item.deadline}` : ""}
                     </span>
                     <button
                       className="cb-apply-button"
-                      onClick={() => applyOpportunity(item.id)}
-                      disabled={applied.includes(item.id)}
+                      onClick={applyOpportunity}
                     >
-                      {applied.includes(item.id)
-                        ? "Applied ✓"
-                        : "Apply now ↗"}
+                      Apply now ↗
                     </button>
                   </div>
                 </article>
               ))}
             </div>
 
-            {filteredOpportunities.length === 0 && (
-              <div className="cb-empty-state">
-                <span>⌕</span>
-                <h3>No matching opportunities found</h3>
-                <p>Try another search or choose a different domain.</p>
-                <button
-                  onClick={() => {
-                    setSearch("");
-                    setActiveDomain("All opportunities");
-                    setActiveFilter("All");
-                  }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
+{!loading && recommendedOpportunities.length === 0 && (
+  <div className="cb-empty-state">
+    <span>⌕</span>
+
+    <h3>
+      {studentSkills.length === 0
+        ? "Let's get to know your skills!"
+        : "No matching opportunities right now"}
+    </h3>
+
+    <p>
+      {studentSkills.length === 0
+        ? "Add your skills to your profile so we can recommend opportunities that match you."
+        : "We couldn't find opportunities matching your current skills. Explore your profile and keep building your skills!"}
+    </p>
+
+    <button
+      onClick={() => {
+        setSearch("");
+        setActiveDomain("All opportunities");
+        setActiveFilter("All");
+      }}
+    >
+      Clear filters
+    </button>
+  </div>
+)}
           </section>
 
           <section className="cb-bottom-grid">
@@ -444,8 +543,8 @@ src={connectImage}      alt="Connect"
               </div>
 
               <div className="cb-activity-stat">
-                <strong>{applied.length}</strong>
-                <span>Applications submitted in this session</span>
+                <strong>0</strong>
+                <span>No applications submitted yet</span>
               </div>
 
               <div className="cb-activity-line">
@@ -456,7 +555,7 @@ src={connectImage}      alt="Connect"
             </div>
           </section>
 
-         <Footer />
+          <Footer />
         </div>
       </main>
     </div>

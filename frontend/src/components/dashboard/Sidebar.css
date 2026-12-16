@@ -76,7 +76,7 @@ margin-bottom: 7px;
   margin: 0 0 4px;
   font-size: 17px;
   font-weight: 600;
-  color: var(--cb-text);
+  color: #ffffff;
 }
 
 .cb-sidebar-profile strong {
@@ -233,4 +233,62 @@ margin-bottom: 7px;
     padding: 0 10px;
     white-space: nowrap;
   }
+}
+
+/* PROFILE PHOTO UPLOAD */
+
+.cb-avatar-wrapper {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 7px;
+}
+
+.cb-avatar-wrapper .cb-avatar {
+  margin-bottom: 0;
+}
+
+.cb-avatar-upload {
+  position: absolute;
+  right: -3px;
+  bottom: 0;
+  width: 27px;
+  height: 27px;
+  border: 2px solid #292b4f;
+  border-radius: 50%;
+  background: #f18450;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cb-avatar-upload:hover {
+  background: #ee8752;
+  transform: scale(1.1);
+}
+
+.cb-avatar-upload svg {
+  display: block;
+}
+.cb-avatar-remove {
+  margin-top: 8px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #ffc2a3;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.cb-avatar-remove:hover {
+  color: #ffffff;
+  opacity: 1;
+  text-decoration: underline;
 }

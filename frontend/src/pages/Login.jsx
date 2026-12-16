@@ -6,35 +6,119 @@ import "./Login.css";
 export default function Login() {
   const [role, setRole] = useState("student");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
-  const demoAccounts = {
-  student: {
-    email: "student@test.com",
-    password: "student123",
-  },
-  admin: {
-    email: "admin@test.com",
-    password: "admin123",
-  },
-};
 
- const handleLogin = (e) => {
-  e.preventDefault();
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
 
-  const email = e.currentTarget.email.value.trim();
-  const password = e.currentTarget.password.value;
+    const email = e.currentTarget.email.value.trim().toLowerCase();
+    const password = e.currentTarget.password.value;
 
-  const account = demoAccounts[role];
+    setLoading(true);
 
-  if (
-    email === account.email &&
-    password === account.password
-  ) {
-    navigate(role === "student" ? "/dashboard" : "/admin");
-  } else {
-    alert("Invalid email or password!");
-  }
-};
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
+
+      const responseText = await response.text();
+
+      if (!response.ok) {
+        throw new Error(responseText || "Invalid email or password.");
+      }
+
+      const token = responseText.trim();
+
+      if (!token) {
+        throw new Error("The server did not return an authentication token.");
+      }
+
+      // Decode the JWT
+      const payloadPart = token.split(".")[1];
+
+      if (!payloadPart) {
+        throw new Error("Invalid authentication response.");
+      }
+
+      const base64 = payloadPart
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+      const payload = JSON.parse(
+        atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="))
+      );
+
+      const accountRole = (payload.role || "").toUpperCase();
+
+      // Check selected account type
+      if (
+        (role === "student" && accountRole !== "STUDENT") ||
+        (role === "admin" && accountRole !== "ADMIN")
+      ) {
+        throw new Error(
+          "This account does not have the selected access role."
+        );
+      }
+
+      // SAVE AUTHENTICATION IMMEDIATELY
+      // localStorage survives normal page refreshes.
+      localStorage.setItem("careerbridgeToken", token);
+      localStorage.setItem("careerbridgeRole", accountRole);
+      localStorage.setItem("careerbridgeCurrentUserEmail", email);
+
+      // Remove only the previous account's cached display name.
+      localStorage.removeItem("careerbridgeStudentName");
+
+      window.dispatchEvent(new Event("careerbridgeNameChanged"));
+
+      // Load the authenticated student's own profile.
+      if (accountRole === "STUDENT") {
+        const profileResponse = await fetch(
+          "http://localhost:8080/api/student/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!profileResponse.ok) {
+          throw new Error(
+            "Login succeeded, but your profile could not be loaded. Please try again."
+          );
+        }
+
+        const profile = await profileResponse.json();
+
+        localStorage.setItem(
+          "careerbridgeStudentName",
+          profile.name || ""
+        );
+
+        window.dispatchEvent(new Event("careerbridgeNameChanged"));
+      }
+
+      navigate(
+        accountRole === "STUDENT" ? "/dashboard" : "/admin"
+      );
+
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main className="login-page">
@@ -89,7 +173,10 @@ export default function Login() {
             <button
               type="button"
               className={`role-option ${role === "student" ? "active" : ""}`}
-              onClick={() => setRole("student")}
+              onClick={() => {
+                setRole("student");
+                setError("");
+              }}
             >
               <span className="role-icon">🎓</span>
               <span className="role-name">Student</span>
@@ -101,7 +188,10 @@ export default function Login() {
             <button
               type="button"
               className={`role-option ${role === "admin" ? "active" : ""}`}
-              onClick={() => setRole("admin")}
+              onClick={() => {
+                setRole("admin");
+                setError("");
+              }}
             >
               <span className="role-icon">✦</span>
               <span className="role-name">Admin</span>
@@ -157,8 +247,18 @@ export default function Login() {
               </button>
             </div>
 
-            <button type="submit" className="login-submit">
-              Log in <span>→</span>
+            {error && (
+              <p style={{ color: "#d9534f", fontSize: "13px" }}>
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? "Logging in..." : "Log in"} <span>→</span>
             </button>
 
           </form>

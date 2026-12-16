@@ -1,8 +1,11 @@
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+
 import "./AdminDashboard.css";
 import Footer from "../components/Footer";
 import logo from "../assets/illustrations/logo.png";
+import AdminSidebar from "../components/admin/AdminSidebar";
 
 const initialOpportunities = [
   {
@@ -73,12 +76,25 @@ const formatDate = (date) => {
 };
 
 function AdminDashboard() {
+    const navigate = useNavigate();
+  const location = useLocation();
   const [opportunities, setOpportunities] = useState(initialOpportunities);
   const [activePage, setActivePage] = useState("Overview");
   const [formData, setFormData] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const action = params.get("action");
 
+    if (action === "add") {
+      openAddForm();
+    } else if (location.pathname === "/admin/opportunities") {
+      setActivePage("Manage Opportunities");
+    } else {
+      setActivePage("Overview");
+    }
+  }, [location.pathname, location.search]);
   const activeCount = opportunities.filter(
     (item) => item.status === "Active"
   ).length;
@@ -174,61 +190,7 @@ function AdminDashboard() {
   return (
     <div className="admin-layout">
      
-<aside className="admin-sidebar">
-  <div className="admin-brand">
-    <img src={logo} alt="CareerBridge logo" className="admin-brand-logo" />
-    <span>CareerBridge</span>
-  </div>
-
-  <div className="admin-profile">
-    <img
-      src="/profile.jpg"
-      alt="Admin profile"
-      className="admin-profile-avatar"
-    />
-    <div className="admin-profile-details">
-      <p>Hello,</p>
-      <strong>Admin</strong>
-    </div>
-  </div>
-
-  <div className="admin-nav-section">
-    <span className="admin-nav-label">WORKSPACE</span>
-
-    <nav className="admin-navigation">
-      <button
-        className={activePage === "Overview" ? "active" : ""}
-        onClick={() => setActivePage("Overview")}
-      >
-        <span className="admin-nav-icon">⌂</span>
-        <span>Overview</span>
-      </button>
-
-      <button
-        className={activePage === "Manage Opportunities" ? "active" : ""}
-        onClick={() => setActivePage("Manage Opportunities")}
-      >
-        <span className="admin-nav-icon">▤</span>
-        <span>Manage opportunities</span>
-      </button>
-
-      <button
-        className={activePage === "Add Opportunity" ? "active" : ""}
-        onClick={openAddForm}
-      >
-        <span className="admin-nav-icon">＋</span>
-        <span>Add opportunity</span>
-      </button>
-    </nav>
-  </div>
-
-  <div className="admin-sidebar-bottom">
-    <a href="/" className="admin-logout">
-      <span>↪</span>
-      Log out
-    </a>
-  </div>
-</aside>
+<AdminSidebar />
       <main className="admin-main">
         <header className="admin-topbar">
           <div className="admin-page-heading">
@@ -262,10 +224,11 @@ function AdminDashboard() {
                   </p>
                 </div>
 
-                <button
-  className="admin-text-button"
+              <button
+  className="admin-primary-button"
   onClick={() => setActivePage("Manage Opportunities")}
 >
+  Manage opportunities <span>↗</span>
 </button>
 
                 <div className="admin-welcome-decoration">
