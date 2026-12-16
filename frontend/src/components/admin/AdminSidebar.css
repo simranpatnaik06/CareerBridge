@@ -1,0 +1,228 @@
+
+/* =========================================
+   CAREERBRIDGE - ADMIN SIDEBAR
+   ========================================= */
+
+.admin-sidebar {
+  width: 255px;
+  min-width: 255px;
+  min-height: 100vh;
+  background: #292b4f;
+  color: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  padding: 27px 18px 20px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* BRAND */
+
+.admin-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 10px;
+  margin-bottom: 38px;
+}
+
+.admin-sidebar-brand img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.admin-sidebar-brand span {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  color: #fffdf9;
+}
+
+/* ADMIN PROFILE */
+
+.admin-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  margin-bottom: 32px;
+  min-width: 0;
+}
+
+.admin-sidebar-avatar {
+  width: 45px;
+  height: 45px;
+  min-width: 45px;
+  border-radius: 50%;
+  background: #ffeadb;
+  color: #292b4f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.admin-sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-sidebar-user-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-sidebar-user-info p {
+  margin: 0;
+  font-size: 11px;
+  color: #ffc2a3;
+}
+
+.admin-sidebar-user-info strong {
+  font-size: 14px;
+  color: #fffdf9;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-sidebar-user-info span {
+  font-size: 10px;
+  color: #c8c6dc;
+}
+
+/* MENU */
+
+.admin-sidebar-label {
+  color: #aaa9c4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  padding: 0 12px;
+  margin: 0 0 13px;
+}
+
+.admin-sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #deddec;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.admin-sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.admin-sidebar-link.active {
+  background: #f18450;
+  color: #ffffff;
+  font-weight: 650;
+  box-shadow: 0 5px 14px rgba(241, 132, 80, 0.18);
+}
+
+.admin-sidebar-icon {
+  width: 21px;
+  min-width: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+}
+
+/* BOTTOM */
+
+.admin-sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 12px 13px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #ffc2a3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.admin-sidebar-logout:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .admin-sidebar {
+    width: 225px;
+    min-width: 225px;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-sidebar {
+    width: 75px;
+    min-width: 75px;
+    padding: 22px 10px;
+  }
+
+  .admin-sidebar-brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .admin-sidebar-brand span,
+  .admin-sidebar-user-info,
+  .admin-sidebar-label,
+  .admin-sidebar-link > span:last-child,
+  .admin-sidebar-logout > span:last-child {
+    display: none;
+  }
+
+  .admin-sidebar-profile {
+    justify-content: center;
+    padding: 9px 3px;
+  }
+
+  .admin-sidebar-link,
+  .admin-sidebar-logout {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+}

@@ -1,0 +1,420 @@
+
+.applications-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #fffdf9;
+}
+
+.applications-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 42px;
+  color: #292b4f;
+}
+
+.applications-topbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #eee9e3;
+}
+
+.applications-topbar > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.applications-topbar strong {
+  font-size: 16px;
+}
+
+.app-eyebrow {
+  color: #f18450;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.applications-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffeadb;
+  color: #292b4f;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.applications-content {
+  max-width: 1200px;
+  margin: auto;
+  padding-top: 35px;
+}
+
+.applications-welcome {
+  min-height: 190px;
+  padding: 35px 40px;
+  border-radius: 22px;
+  background: #f5f2ff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.applications-welcome h1 {
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.2;
+  margin: 12px 0;
+  letter-spacing: -1.5px;
+}
+
+.applications-welcome h1 span {
+  color: #f18450;
+}
+
+.applications-welcome p {
+  color: #66677f;
+  font-size: 14px;
+  margin: 0;
+}
+
+.applications-welcome-art {
+  width: 115px;
+  height: 115px;
+  border-radius: 35px;
+  background: #ffeadb;
+  color: #f18450;
+  display: grid;
+  place-items: center;
+  font-size: 55px;
+  transform: rotate(10deg);
+  flex-shrink: 0;
+  margin-right: 25px;
+}
+
+.application-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 25px 0 38px;
+}
+
+.application-stat-card {
+  background: #fff;
+  border: 1px solid #eee9e3;
+  border-radius: 17px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 21px;
+}
+
+.lavender-icon {
+  background: #f0edff;
+  color: #7770b2;
+}
+
+.peach-icon {
+  background: #ffeadb;
+  color: #e88754;
+}
+
+.blue-icon {
+  background: #e9f0ff;
+  color: #6487c5;
+}
+
+.application-stat-card strong {
+  font-size: 27px;
+  display: block;
+}
+
+.application-stat-card p {
+  font-size: 12px;
+  color: #77758d;
+  margin: 3px 0 0;
+}
+
+.applications-list-section {
+  margin-top: 10px;
+}
+
+.applications-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+
+.applications-section-heading h2 {
+  font-size: 24px;
+  margin: 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.applications-section-heading p {
+  font-size: 13px;
+  color: #77758d;
+  margin: 0;
+}
+
+.application-total {
+  font-size: 12px;
+  color: #77758d;
+}
+
+.application-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 25px 0 18px;
+}
+
+.application-filters button {
+  border: 1px solid #eee9e3;
+  background: #fff;
+  color: #66677f;
+  border-radius: 30px;
+  padding: 9px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.application-filters button span {
+  margin-left: 7px;
+  color: #9995aa;
+}
+
+.application-filters button.active {
+  background: #292b4f;
+  color: #fff;
+  border-color: #292b4f;
+}
+
+.application-filters button.active span {
+  color: #ffcfb5;
+}
+
+.application-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.application-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid #eee9e3;
+  padding: 19px 21px;
+  border-radius: 17px;
+  transition: 0.2s ease;
+}
+
+.application-card:hover {
+  border-color: #d5d0e7;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(41, 43, 79, 0.05);
+}
+
+.application-symbol {
+  width: 49px;
+  height: 49px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.application-symbol.lavender {
+  background: #f0edff;
+  color: #7770b2;
+}
+
+.application-symbol.peach {
+  background: #ffeadb;
+  color: #e88754;
+}
+
+.application-symbol.blue {
+  background: #e9f0ff;
+  color: #6487c5;
+}
+
+.application-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.application-info h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.application-info > p {
+  margin: 0;
+  color: #77758d;
+  font-size: 12px;
+}
+
+.application-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 10px;
+}
+
+.application-meta span {
+  font-size: 10px;
+  color: #77758d;
+}
+
+.application-status-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.application-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 30px;
+}
+
+.application-status.under-review {
+  background: #fff0e5;
+  color: #c87942;
+}
+
+.application-status.shortlisted {
+  background: #e9f4eb;
+  color: #4b8a60;
+}
+
+.application-status.submitted {
+  background: #eeedff;
+  color: #6e69a5;
+}
+
+.application-status.rejected {
+  background: #fcebea;
+  color: #ba5c5c;
+}
+
+.application-status-area small {
+  font-size: 10px;
+  color: #9995aa;
+}
+
+.application-arrow {
+  color: #f18450;
+  font-size: 20px;
+  margin-left: 8px;
+}
+
+.applications-empty {
+  padding: 55px 20px;
+  text-align: center;
+  border: 1px dashed #d5d0e7;
+  border-radius: 18px;
+}
+
+.applications-empty > span {
+  color: #f18450;
+  font-size: 35px;
+}
+
+.applications-empty h3 {
+  font-size: 17px;
+}
+
+.applications-empty p {
+  font-size: 13px;
+  color: #77758d;
+}
+
+.applications-empty button {
+  background: #292b4f;
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+
+
+@media (max-width: 900px) {
+  .applications-main {
+    padding: 0 25px;
+  }
+
+  .application-stats {
+    gap: 10px;
+  }
+
+  .application-stat-card {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .applications-main {
+    padding: 0 16px;
+  }
+
+  .applications-welcome {
+    padding: 25px;
+  }
+
+  .applications-welcome-art {
+    width: 65px;
+    height: 65px;
+    font-size: 30px;
+    margin-right: 0;
+  }
+
+  .application-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .application-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .application-status-area {
+    align-items: flex-start;
+    margin-left: 67px;
+  }
+
+  .application-arrow {
+    margin-left: auto;
+  }
+
+}
